@@ -1,4 +1,72 @@
-// 在文件顶部添加数据键名常量
+// ==================== API 密钥管理 ====================
+
+// 页面加载时，从 localStorage 读取密钥并填充到输入框
+function loadApiKey() {
+    const savedKey = localStorage.getItem('openai_api_key');
+    const input = document.getElementById('apiKeyInput');
+    const status = document.getElementById('apiStatus');
+
+    if (savedKey) {
+        if (input) input.value = savedKey;
+        window.API_KEY = savedKey;
+        if (status) {
+            status.textContent = '✅ 密钥已加载（保存在本地浏览器）';
+            status.style.color = '#2da44e';
+        }
+    } else {
+        if (status) {
+            status.textContent = '⚠️ 请粘贴你的 API Key 并点击「保存」';
+            status.style.color = '#d97706';
+        }
+    }
+}
+
+function saveApiKey() {
+    const input = document.getElementById('apiKeyInput');
+    const status = document.getElementById('apiStatus');
+    const key = input.value.trim();
+
+    if (!key) {
+        if (status) {
+            status.textContent = '❌ 密钥不能为空，请粘贴有效密钥';
+            status.style.color = '#dc2626';
+        }
+        return;
+    }
+
+    localStorage.setItem('openai_api_key', key);
+    window.API_KEY = key;
+
+    if (status) {
+        status.textContent = '✅ 密钥保存成功！';
+        status.style.color = '#2da44e';
+    }
+    setTimeout(() => {
+        if (status && status.textContent === '✅ 密钥保存成功！') {
+            status.textContent = '✅ 密钥已保存';
+        }
+    }, 3000);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    loadApiKey();
+
+    const saveBtn = document.getElementById('saveApiKeyBtn');
+    if (saveBtn) {
+        saveBtn.addEventListener('click', saveApiKey);
+    }
+
+    const input = document.getElementById('apiKeyInput');
+    if (input) {
+        input.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                saveApiKey();
+            }
+        });
+    }
+});
+
+// ==================== 数据键名常量 ====================
 const STORAGE_KEYS = {
     CHAT_HISTORY: 'chatHistory',
     CURRENT_CHAT_ID: 'currentChatId',
@@ -6,7 +74,7 @@ const STORAGE_KEYS = {
     APP_SETTINGS: 'appSettings'
 };
 
-// 时间戳配置
+// ==================== 时间戳配置 ====================
 const TIMESTAMP_CONFIG = {
     FORMATS: [
         { id: 'time_only', name: '时间', format: (d) => `${d.hour}:${d.minute}` },
@@ -19,7 +87,7 @@ const TIMESTAMP_CONFIG = {
     STORAGE_KEY: 'timestampFormat'
 };
 
-// 时间戳工具类
+// ==================== 时间戳工具类 ====================
 class TimestampUtils {
     constructor() {
         this.currentFormat = this.loadFormat();
@@ -56,7 +124,6 @@ class TimestampUtils {
         const month = (date.getMonth() + 1).toString().padStart(2, '0');
         const day = date.getDate().toString().padStart(2, '0');
 
-        // 计算相对时间
         let relativeTime = '';
         const diffMins = Math.floor(diffMs / 60000);
         const diffHours = Math.floor(diffMs / 3600000);
@@ -124,7 +191,6 @@ class TimestampUtils {
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
-                
                 <div class="time-preview-section">
                     <div class="current-time-display">
                         <span class="time-label">当前时间：</span>
@@ -134,7 +200,6 @@ class TimestampUtils {
                         ${this.formatTimestamp(timestamp)}
                     </div>
                 </div>
-                
                 <div class="format-section">
                     <h5>选择显示格式：</h5>
                     <div class="format-options" id="formatOptions">
@@ -148,7 +213,6 @@ class TimestampUtils {
                         `).join('')}
                     </div>
                 </div>
-                
                 <div class="dialog-actions">
                     <button class="dialog-btn copy-btn" id="copyTimeBtn">
                         <i class="fas fa-copy"></i> 复制时间
@@ -157,7 +221,6 @@ class TimestampUtils {
                         <i class="fas fa-check"></i> 应用格式
                     </button>
                 </div>
-                
                 <div class="time-details">
                     <div class="detail-item">
                         <span class="detail-label">时间戳：</span>
@@ -173,7 +236,6 @@ class TimestampUtils {
 
         document.body.appendChild(modal);
 
-        // 绑定事件
         document.getElementById('closeDialogBtn').addEventListener('click', () => {
             this.removeTimestampDialog();
         });
@@ -190,14 +252,11 @@ class TimestampUtils {
             this.applyFormatToElement(element);
         });
 
-        // 绑定格式选择事件
         const formatOptions = document.querySelectorAll('input[name="timestampFormat"]');
         formatOptions.forEach(option => {
             option.addEventListener('change', (e) => {
                 this.currentFormat = e.target.value;
                 this.updatePreview();
-
-                // 更新选中状态
                 document.querySelectorAll('.format-option').forEach(opt => {
                     opt.classList.remove('active');
                 });
@@ -211,7 +270,6 @@ class TimestampUtils {
             }
         });
 
-        // 按ESC关闭对话框
         const escHandler = (e) => {
             if (e.key === 'Escape' && document.getElementById('timestampDialog')) {
                 this.removeTimestampDialog();
@@ -223,7 +281,6 @@ class TimestampUtils {
 
     updatePreview() {
         if (!this.currentTimestamp) return;
-
         const previewElement = document.getElementById('timePreview');
         if (previewElement) {
             previewElement.textContent = this.formatTimestamp(this.currentTimestamp);
@@ -232,7 +289,6 @@ class TimestampUtils {
 
     applyFormatToElement(element) {
         if (!this.currentTimestamp || !element) return;
-
         const newText = this.formatTimestamp(this.currentTimestamp);
         element.textContent = newText;
         this.removeTimestampDialog();
@@ -252,82 +308,82 @@ class TimestampUtils {
 
 const timestampUtils = new TimestampUtils();
 
-// 全局变量
+// ==================== 全局变量 ====================
 let chatDataManager = null;
 let isSendingMessage = false;
 let currentChatId = null;
 
-// 配置验证
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('DOM加载完成，初始化AI助手...');
-
-    // 初始化聊天数据管理器
-    chatDataManager = new ChatDataManager();
-    currentChatId = chatDataManager.getCurrentChatId();
-
-    // 验证API配置
-    if (!deepSeekApi.validateConfig()) {
-        console.warn('API配置无效，进入演示模式');
-        const errorHtml = `  
-            <div class="config-error">
-                <strong>⚠️ 配置错误：</strong>请检查config.js文件中的API配置<br>
-                <small>当前处于演示模式，将使用模拟回复</small>
-            </div>`;
-
-        const errorDiv = document.createElement('div');
-        errorDiv.innerHTML = errorHtml;
-        const chatContainer = document.querySelector('.chat-container');
-
-        if (chatContainer) {
-            chatContainer.insertBefore(errorDiv, document.querySelector('.chat-messages'));
-        }
-
-        const sendButton = document.getElementById('sendButton');
-        if (sendButton) {
-            sendButton.disabled = false;
-            sendButton.innerHTML = '<i class="fas fa-paper-plane"></i>';
-        }
-
-        const emptyState = document.querySelector('.empty-state');
-        if (emptyState) emptyState.remove();
-        addMessageToScreen('⚠️ 当前处于演示模式，请配置有效的API Key以启用真实AI对话功能。', false);
-
-        // 演示模式下允许发送消息（模拟回复）
-        initSidebarFunctions();
-        initSettings();
-        loadChatHistory();
-    } else {
-        console.log('API配置验证通过');
-        const emptyState = document.querySelector('.empty-state');
-        if (emptyState) emptyState.remove();
-        addMessageToScreen('👋 你好！我已经连接到DeepSeek AI，可以开始智能对话了！', false);
-        initSidebarFunctions();
-        initSettings();
-        loadChatHistory();
-
-        // 加载当前聊天记录
-        const currentChat = chatDataManager.getChatById(currentChatId);
-        if (currentChat && currentChat.messages && currentChat.messages.length > 0) {
-            loadMessages(currentChat.messages);
-        }
-    }
-
-    // 初始化事件监听器
-    initEventListeners();
-    initChatHistoryEvents();
-
-    // 初始化时间戳事件
-    initTimestampEvents();
-});
-
-// 获取DOM元素
+// ==================== DOM 元素 ====================
 const chatMessages = document.getElementById('chatMessages');
 const userInput = document.getElementById('userInput');
 const sendButton = document.getElementById('sendButton');
 const chatHistoryList = document.getElementById('chatHistoryList');
 const currentChatTitle = document.getElementById('currentChatTitle');
 
-// 初始化事件监听器
+// ==================== 安全的 DOMContentLoaded ====================
+document.addEventListener('DOMContentLoaded', function () {
+    console.log('DOM加载完成，初始化AI助手...');
+
+    chatDataManager = new ChatDataManager();
+    currentChatId = chatDataManager.getCurrentChatId();
+
+    function showMissingKeyHint() {
+        const existingMessages = chatMessages.querySelectorAll('.message');
+        if (existingMessages.length > 0) return;
+
+        const emptyState = chatMessages.querySelector('.empty-state');
+        if (emptyState) emptyState.remove();
+
+        const hintDiv = document.createElement('div');
+        hintDiv.className = 'message ai-message';
+        hintDiv.innerHTML = `
+            <div class="message-header">
+                <span class="sender">系统提示</span>
+            </div>
+            <div class="message-content" style="background: #fff3cd; border: 1px solid #ffc107; color: #856404;">
+                🔑 请先在右侧（或侧边栏）的 <strong>API 密钥</strong> 输入框中粘贴你的 API Key，然后点击「保存」即可开始对话。
+            </div>
+        `;
+        chatMessages.appendChild(hintDiv);
+    }
+
+    loadApiKey();
+
+    if (!window.API_KEY) {
+        showMissingKeyHint();
+    }
+
+    if (!deepSeekApi.validateConfig()) {
+        console.warn('API密钥未配置');
+    } else {
+        console.log('API配置验证通过');
+        const existingMessages = chatMessages.querySelectorAll('.message');
+        if (existingMessages.length === 0 && window.API_KEY) {
+            addMessageToScreen('👋 你好！我已经连接到DeepSeek AI，可以开始智能对话了！', false);
+        }
+    }
+
+    initEventListeners();
+    initChatHistoryEvents();
+    initTimestampEvents();
+    loadChatHistory();
+
+    const currentChat = chatDataManager.getChatById(currentChatId);
+    if (currentChat && currentChat.messages && currentChat.messages.length > 0) {
+        chatMessages.innerHTML = '';
+        loadMessages(currentChat.messages);
+    } else {
+        if (!window.API_KEY) {
+            const existingHint = chatMessages.querySelector('.message .message-content');
+            if (!existingHint || !existingHint.textContent.includes('API Key')) {
+                showMissingKeyHint();
+            }
+        }
+    }
+});
+
+// ==================== 以下所有函数保持不变 ====================
+
 function initEventListeners() {
     if (sendButton) {
         sendButton.addEventListener('click', handleSend);
@@ -335,7 +391,7 @@ function initEventListeners() {
     }
 
     if (userInput) {
-        userInput.addEventListener('keypress', function(event) {
+        userInput.addEventListener('keypress', function (event) {
             if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
                 handleSend();
@@ -345,39 +401,32 @@ function initEventListeners() {
     }
 }
 
-// 初始化聊天历史事件
 function initChatHistoryEvents() {
-    // 新建对话
     const newChatBtn = document.getElementById('newChat');
     if (newChatBtn) {
         newChatBtn.addEventListener('click', createNewChat);
     }
 
-    // 重命名对话
     const renameChatBtn = document.getElementById('renameChat');
     if (renameChatBtn) {
         renameChatBtn.addEventListener('click', openRenameModal);
     }
 
-    // 导出聊天记录
     const exportChatBtn = document.getElementById('exportChat');
     if (exportChatBtn) {
         exportChatBtn.addEventListener('click', exportChat);
     }
 
-    // 导入聊天记录
     const importChatBtn = document.getElementById('importChat');
     if (importChatBtn) {
         importChatBtn.addEventListener('click', importChat);
     }
 
-    // 清空所有聊天
     const clearAllChatsBtn = document.getElementById('clearAllChats');
     if (clearAllChatsBtn) {
         clearAllChatsBtn.addEventListener('click', clearAllChats);
     }
 
-    // 重命名模态框事件
     const renameModal = document.getElementById('renameModal');
     const closeRenameButtons = document.querySelectorAll('.close-rename');
     const saveChatTitleBtn = document.getElementById('saveChatTitle');
@@ -394,7 +443,6 @@ function initChatHistoryEvents() {
         saveChatTitleBtn.addEventListener('click', saveChatTitle);
     }
 
-    // 导入确认模态框事件
     const importConfirmModal = document.getElementById('importConfirmModal');
     const closeImportButtons = document.querySelectorAll('.close-import');
     const confirmImportBtn = document.getElementById('confirmImport');
@@ -409,7 +457,6 @@ function initChatHistoryEvents() {
         confirmImportBtn.addEventListener('click', confirmImport);
     }
 
-    // 点击模态框外部关闭
     window.addEventListener('click', (e) => {
         if (e.target === renameModal) {
             renameModal.style.display = 'none';
@@ -421,10 +468,8 @@ function initChatHistoryEvents() {
     });
 }
 
-// 初始化时间戳事件
 function initTimestampEvents() {
-    // 使用事件委托处理时间戳点击
-    document.addEventListener('click', function(event) {
+    document.addEventListener('click', function (event) {
         const timestampElement = event.target.closest('.time-timestamp');
         if (timestampElement) {
             event.preventDefault();
@@ -437,7 +482,6 @@ function initTimestampEvents() {
     });
 }
 
-// 消息管理相关函数
 function getCurrentTime() {
     const now = new Date();
     return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
@@ -463,20 +507,15 @@ function formatDate(dateString) {
     }
 }
 
-/**
- * 辅助函数：解析时间戳
- */
 function parseTimestamp(timestamp) {
     if (typeof timestamp === 'number') return timestamp;
     if (typeof timestamp === 'string') {
-        // 尝试解析 "HH:mm" 格式
         const timeMatch = timestamp.match(/(\d{1,2}):(\d{1,2})/);
         if (timeMatch) {
             const now = new Date();
             now.setHours(parseInt(timeMatch[1]), parseInt(timeMatch[2]), 0, 0);
             return now.getTime();
         }
-        // 尝试解析其他格式
         const date = new Date(timestamp);
         if (!isNaN(date.getTime())) {
             return date.getTime();
@@ -485,9 +524,6 @@ function parseTimestamp(timestamp) {
     return Date.now();
 }
 
-/**
- * 辅助函数：格式化耗时
- */
 function formatDuration(ms) {
     if (ms < 1000) return `${ms}ms`;
     if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
@@ -496,16 +532,12 @@ function formatDuration(ms) {
     return secs > 0 ? `${mins}m${secs}s` : `${mins}m`;
 }
 
-/**
- * 将消息添加到聊天界面
- */
 function addMessageToScreen(content, isUser, timestamp = null, skipSave = false, status = 'sending', duration = null) {
     if (!chatMessages) {
         console.error('聊天消息容器未找到');
         return null;
     }
 
-    // 移除空状态
     const emptyState = chatMessages.querySelector('.empty-state');
     if (emptyState) {
         emptyState.remove();
@@ -518,31 +550,24 @@ function addMessageToScreen(content, isUser, timestamp = null, skipSave = false,
     const messageId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
     messageDiv.dataset.messageId = messageId;
 
-    // 获取当前时间
     const currentTime = timestamp || getCurrentTime();
     const messageTime = timestamp ? parseTimestamp(timestamp) : Date.now();
-
-    // 格式化时间戳显示
     const formattedTime = timestampUtils.formatTimestamp(messageTime);
 
-    // 构建耗时显示
     let durationHtml = '';
     if (duration !== null) {
         const durationText = formatDuration(duration);
         durationHtml = `<span class="duration-display">${durationText}</span>`;
     }
 
-    // 处理消息内容
     let processedContent = '';
     if (isUser) {
-        // 用户消息：只进行HTML转义，保留原始格式
         processedContent = content
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/\n/g, '<br>');
     } else {
-        // AI消息：先检查是否包含Markdown，如果是则渲染
         if (markdownUtils.containsMarkdown(content)) {
             try {
                 processedContent = markdownUtils.render(content);
@@ -555,10 +580,9 @@ function addMessageToScreen(content, isUser, timestamp = null, skipSave = false,
         }
     }
 
-    // 状态HTML - 只有用户消息显示状态
     let statusHtml = '';
     if (isUser) {
-        switch(status) {
+        switch (status) {
             case 'sending':
                 statusHtml = '<span class="message-status status-sending"><i class="fas fa-spinner fa-spin"></i> 发送中</span>';
                 break;
@@ -576,7 +600,6 @@ function addMessageToScreen(content, isUser, timestamp = null, skipSave = false,
         }
     }
 
-    // 操作按钮HTML
     let actionButtons = '';
     if (isUser) {
         actionButtons = `
@@ -623,19 +646,15 @@ function addMessageToScreen(content, isUser, timestamp = null, skipSave = false,
         ${actionButtons}
     `;
 
-    // 保存当前滚动位置
     const shouldScrollToBottom = isAtBottom();
-
     chatMessages.appendChild(messageDiv);
 
-    // 滚动到底部
     if (shouldScrollToBottom) {
         setTimeout(() => {
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }, 100);
     }
 
-    // 添加动画效果
     messageDiv.style.opacity = '0';
     messageDiv.style.transform = 'translateY(10px)';
     messageDiv.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
@@ -645,14 +664,11 @@ function addMessageToScreen(content, isUser, timestamp = null, skipSave = false,
         messageDiv.style.transform = 'translateY(0)';
     }, 10);
 
-    // 保存消息到历史记录
     if (!skipSave && chatDataManager) {
         chatDataManager.saveMessage(content, isUser, currentTime);
-        // 更新聊天历史列表
         loadChatHistory();
     }
 
-    // 如果是用户消息，开始计时
     if (isUser) {
         timestampUtils.startMessageTimer(messageId);
     }
@@ -660,25 +676,18 @@ function addMessageToScreen(content, isUser, timestamp = null, skipSave = false,
     return messageDiv;
 }
 
-/**
- * 检查是否在底部
- */
 function isAtBottom() {
     const tolerance = 10;
     return Math.abs(chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight) < tolerance;
 }
 
-/**
- * 更新消息状态
- */
 function updateMessageStatus(messageElement, status) {
     if (!messageElement) return;
-
     messageElement.dataset.status = status;
     const statusContainer = messageElement.querySelector('.message-status');
     if (!statusContainer) return;
 
-    switch(status) {
+    switch (status) {
         case 'sending':
             statusContainer.className = 'message-status status-sending';
             statusContainer.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 发送中';
@@ -697,18 +706,13 @@ function updateMessageStatus(messageElement, status) {
     }
 }
 
-/**
- * 更新消息耗时显示
- */
 function updateMessageDuration(messageId, durationText) {
     const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
     if (!messageElement) return;
-
     const timestampContainer = messageElement.querySelector('.timestamp-container');
     if (!timestampContainer) return;
 
     let durationElement = timestampContainer.querySelector('.duration-display');
-
     if (!durationElement) {
         durationElement = document.createElement('span');
         durationElement.className = 'duration-display';
@@ -720,9 +724,6 @@ function updateMessageDuration(messageId, durationText) {
     durationElement.textContent = durationText;
 }
 
-/**
- * 重发消息
- */
 async function resendMessage(button) {
     const messageElement = button.closest('.message');
     const content = messageElement.dataset.content;
@@ -732,39 +733,22 @@ async function resendMessage(button) {
         return;
     }
 
-    // 更新状态为发送中
     updateMessageStatus(messageElement, 'sending');
 
     try {
-        // 显示思考指示器
         showThinkingIndicator();
-
-        // 调用API重新发送
         const aiResponse = await callDeepSeekAPI(content);
-
-        // 隐藏思考指示器
         hideThinkingIndicator();
-
-        // 更新状态为成功
         updateMessageStatus(messageElement, 'success');
-
-        // 添加AI回复
         addMessageToScreen(aiResponse, false);
-
         showNotification('消息已重新发送', 'success');
     } catch (error) {
-        // 隐藏思考指示器
         hideThinkingIndicator();
-
-        // 更新状态为失败
         updateMessageStatus(messageElement, 'failed');
         showNotification(`发送失败: ${error.message}`, 'error');
     }
 }
 
-/**
- * 复制消息内容
- */
 function copyMessage(button) {
     const messageElement = button.closest('.message');
     const messageContent = messageElement.querySelector('.message-content');
@@ -791,7 +775,6 @@ function copyMessage(button) {
         })
         .catch(err => {
             console.error('复制失败:', err);
-            // 降级方案
             const textArea = document.createElement('textarea');
             textArea.value = textToCopy;
             document.body.appendChild(textArea);
@@ -813,9 +796,6 @@ function copyMessage(button) {
         });
 }
 
-/**
- * 删除消息
- */
 function deleteMessage(button) {
     const messageElement = button.closest('.message');
     const isUserMessage = messageElement.classList.contains('user-message');
@@ -823,7 +803,6 @@ function deleteMessage(button) {
     if (confirm(`确定要删除这条${isUserMessage ? '你发送的' : 'AI回复的'}消息吗？`)) {
         const messageId = messageElement.dataset.messageId;
 
-        // 添加删除动画
         messageElement.style.transition = 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
         messageElement.style.opacity = '0';
         messageElement.style.transform = 'translateX(-100px)';
@@ -838,13 +817,11 @@ function deleteMessage(button) {
         setTimeout(() => {
             messageElement.remove();
 
-            // 从聊天记录中删除
             if (chatDataManager) {
                 chatDataManager.deleteMessage(messageId);
                 loadChatHistory();
             }
 
-            // 检查是否还有消息
             const messages = chatMessages.querySelectorAll('.message');
             if (messages.length === 0) {
                 const emptyState = document.createElement('div');
@@ -861,29 +838,21 @@ function deleteMessage(button) {
     }
 }
 
-/**
- * 编辑消息
- */
 function editMessage(button) {
     const messageElement = button.closest('.message');
     const messageContent = messageElement.querySelector('.message-content');
     const originalContent = messageElement.dataset.content;
 
     if (!messageContent || !originalContent) return;
-
-    // 如果已经在编辑状态，则不重复处理
     if (messageElement.querySelector('.message-edit-input')) return;
 
-    // 保存原始内容
     messageElement.dataset.originalContent = originalContent;
 
-    // 创建编辑输入框
     const editInput = document.createElement('textarea');
     editInput.className = 'message-edit-input';
     editInput.value = originalContent;
     editInput.rows = 3;
 
-    // 创建按钮组
     const buttonGroup = document.createElement('div');
     buttonGroup.className = 'message-edit-buttons';
     buttonGroup.innerHTML = `
@@ -895,50 +864,35 @@ function editMessage(button) {
         </button>
     `;
 
-    // 隐藏原始内容
     messageContent.style.display = 'none';
-
-    // 插入编辑元素
     messageContent.parentNode.insertBefore(editInput, messageContent.nextSibling);
     messageContent.parentNode.insertBefore(buttonGroup, editInput.nextSibling);
 
-    // 聚焦到输入框
     editInput.focus();
     editInput.setSelectionRange(editInput.value.length, editInput.value.length);
 
-    // 隐藏操作按钮
     const actionButtons = messageElement.querySelector('.message-actions');
     if (actionButtons) {
         actionButtons.style.display = 'none';
     }
 }
 
-/**
- * 取消编辑
- */
 function cancelEdit(button) {
     const messageElement = button.closest('.message');
     const messageContent = messageElement.querySelector('.message-content');
     const editInput = messageElement.querySelector('.message-edit-input');
     const buttonGroup = messageElement.querySelector('.message-edit-buttons');
 
-    // 移除编辑元素
     if (editInput) editInput.remove();
     if (buttonGroup) buttonGroup.remove();
-
-    // 显示原始内容
     messageContent.style.display = '';
 
-    // 显示操作按钮
     const actionButtons = messageElement.querySelector('.message-actions');
     if (actionButtons) {
         actionButtons.style.display = '';
     }
 }
 
-/**
- * 保存编辑并重新发送
- */
 async function saveEdit(button) {
     const messageElement = button.closest('.message');
     const messageContent = messageElement.querySelector('.message-content');
@@ -953,11 +907,9 @@ async function saveEdit(button) {
         return;
     }
 
-    // 移除编辑元素
     if (editInput) editInput.remove();
     if (buttonGroup) buttonGroup.remove();
 
-    // 更新消息内容（转义HTML）
     const escapedContent = newContent
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -968,60 +920,39 @@ async function saveEdit(button) {
     messageContent.style.display = '';
     messageElement.dataset.content = newContent;
 
-    // 显示操作按钮
     const actionButtons = messageElement.querySelector('.message-actions');
     if (actionButtons) {
         actionButtons.style.display = '';
     }
 
-    // 重新发送消息
     updateMessageStatus(messageElement, 'sending');
 
     try {
-        // 显示思考指示器
         showThinkingIndicator();
-
         const aiResponse = await callDeepSeekAPI(newContent);
-
-        // 隐藏思考指示器
         hideThinkingIndicator();
-
-        // 更新状态为成功
         updateMessageStatus(messageElement, 'success');
-
-        // 添加AI回复
         addMessageToScreen(aiResponse, false);
-
         showNotification('消息已编辑并重新发送', 'success');
     } catch (error) {
-        // 隐藏思考指示器
         hideThinkingIndicator();
-
-        // 更新状态为失败
         updateMessageStatus(messageElement, 'failed');
         showNotification(`发送失败: ${error.message}`, 'error');
     }
 }
 
-/**
- * 重新生成AI消息
- */
 async function regenerateMessage(button) {
     const messageElement = button.closest('.message');
     const messageContent = messageElement.querySelector('.message-content');
-    const originalContent = messageElement.dataset.content;
 
-    // 查找上一条用户消息
     const messages = document.querySelectorAll('.message');
     let previousUserMessage = null;
-    let previousUserMessageElement = null;
 
     for (let i = 0; i < messages.length; i++) {
         if (messages[i] === messageElement) {
             for (let j = i - 1; j >= 0; j--) {
                 if (messages[j].classList.contains('user-message')) {
                     previousUserMessage = messages[j].dataset.content;
-                    previousUserMessageElement = messages[j];
                     break;
                 }
             }
@@ -1034,11 +965,9 @@ async function regenerateMessage(button) {
         return;
     }
 
-    // 显示重新生成中的状态
     const originalHTML = messageContent.innerHTML;
     messageContent.innerHTML = '<div class="regenerating"><i class="fas fa-spinner fa-spin"></i> 正在重新生成...</div>';
 
-    // 禁用操作按钮
     const actionButtons = messageElement.querySelector('.message-actions');
     if (actionButtons) {
         actionButtons.style.opacity = '0.5';
@@ -1048,7 +977,6 @@ async function regenerateMessage(button) {
     try {
         const aiResponse = await callDeepSeekAPI(previousUserMessage);
 
-        // 更新消息内容（渲染Markdown）
         let newContent = '';
         if (markdownUtils.containsMarkdown(aiResponse)) {
             try {
@@ -1063,7 +991,6 @@ async function regenerateMessage(button) {
         messageContent.innerHTML = newContent;
         messageElement.dataset.content = aiResponse;
 
-        // 启用操作按钮
         if (actionButtons) {
             actionButtons.style.opacity = '1';
             actionButtons.style.pointerEvents = 'auto';
@@ -1071,22 +998,15 @@ async function regenerateMessage(button) {
 
         showNotification('消息已重新生成', 'success');
     } catch (error) {
-        // 恢复原始内容
         messageContent.innerHTML = originalHTML;
-
-        // 启用操作按钮
         if (actionButtons) {
             actionButtons.style.opacity = '1';
             actionButtons.style.pointerEvents = 'auto';
         }
-
         showNotification(`重新生成失败: ${error.message}`, 'error');
     }
 }
 
-/**
- * 发送消息核心函数
- */
 async function handleSend() {
     if (isSendingMessage) {
         showNotification('请等待上一条消息发送完成', 'warning');
@@ -1100,41 +1020,27 @@ async function handleSend() {
         return;
     }
 
-    // 清空输入框
     userInput.value = '';
     isSendingMessage = true;
 
-    // 禁用发送按钮
     if (sendButton) {
         sendButton.disabled = true;
         sendButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
     }
 
-    // 添加用户消息到屏幕，状态为发送中
     const messageElement = addMessageToScreen(message, true, null, false, 'sending');
     const messageId = messageElement.dataset.messageId;
 
     try {
-        // 显示思考指示器
         showThinkingIndicator();
-
-        // 记录开始时间
         const startTime = Date.now();
-
-        // 调用API发送消息
         const aiResponse = await callDeepSeekAPI(message);
-
-        // 计算耗时
         const duration = Date.now() - startTime;
 
-        // 更新消息状态为成功
         updateMessageStatus(messageElement, 'success');
-
-        // 隐藏思考指示器并显示AI回复
         hideThinkingIndicator();
         addMessageToScreen(aiResponse, false, null, false, 'success', duration);
 
-        // 获取用户消息的耗时
         const userDuration = timestampUtils.getMessageDuration(messageId);
         if (userDuration) {
             updateMessageDuration(messageId, userDuration);
@@ -1143,61 +1049,32 @@ async function handleSend() {
     } catch (error) {
         console.error('发送消息失败:', error);
 
-        // 获取用户消息的耗时
         const userDuration = timestampUtils.getMessageDuration(messageId);
         if (userDuration) {
             updateMessageDuration(messageId, userDuration);
         }
 
-        // 更新消息状态为失败
         updateMessageStatus(messageElement, 'failed');
         hideThinkingIndicator();
         showNotification(`发送失败: ${error.message}`, 'error');
-
-        // 恢复输入框内容以便重试
         userInput.value = message;
 
     } finally {
-        // 恢复发送状态
         isSendingMessage = false;
-
-        // 启用发送按钮
         if (sendButton) {
             sendButton.disabled = false;
             sendButton.innerHTML = '<i class="fas fa-paper-plane"></i>';
         }
-
-        // 聚焦到输入框
         userInput.focus();
     }
 }
 
-// API调用函数
 async function callDeepSeekAPI(userMessage) {
     try {
-        // 获取当前系统提示词设置
         const systemPrompt = localStorage.getItem('systemPrompt') || '';
-
-        // 演示模式检查
-        const apiKey = DEEPSEEK_CONFIG.API_KEY;
-        const isDemoMode = !apiKey || apiKey === '你的_API_Key_放在这里' || apiKey === 'sk-8f6c248e44a94ca29392bed209789e3c';
-
-        if (isDemoMode) {
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
-            const demoResponses = [
-                "👋 这是演示模式的回复。请配置有效的API Key以使用真实AI功能。",
-                "在演示模式下，我可以回答简单问题。请配置API Key以获得完整功能。",
-                "要启用真实AI对话，请在config.js文件中设置您的DeepSeek API Key。"
-            ];
-
-            const randomIndex = Math.floor(Math.random() * demoResponses.length);
-            return demoResponses[randomIndex];
-        }
 
         console.log('正在调用DeepSeek API...');
 
-        // 调用真实API服务
         const aiResponse = await deepSeekApi.sendMessage(userMessage, systemPrompt);
 
         console.log('API调用成功');
@@ -1207,12 +1084,12 @@ async function callDeepSeekAPI(userMessage) {
         console.error('API调用错误:', error);
 
         let errorMessage = '未知错误';
-        if (error.message.includes('API配置无效')) {
-            errorMessage = 'API配置错误，请检查config.js文件';
+        if (error.message.includes('API Key 未设置')) {
+            errorMessage = '请先在侧边栏设置 API Key';
         } else if (error.message.includes('网络连接失败')) {
             errorMessage = '网络连接失败，请检查网络设置';
         } else if (error.message.includes('401')) {
-            errorMessage = 'API密钥无效或已过期';
+            errorMessage = 'API密钥无效或已过期，请重新设置';
         } else if (error.message.includes('429')) {
             errorMessage = '请求频率过高，请稍后重试';
         } else if (error.message.includes('timeout')) {
@@ -1224,7 +1101,6 @@ async function callDeepSeekAPI(userMessage) {
     }
 }
 
-// 思考指示器功能
 function showThinkingIndicator() {
     hideThinkingIndicator();
 
@@ -1252,7 +1128,6 @@ function showThinkingIndicator() {
 
     chatMessages.appendChild(thinkingDiv);
 
-    // 滚动到底部
     setTimeout(() => {
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }, 100);
@@ -1265,7 +1140,6 @@ function hideThinkingIndicator() {
     }
 }
 
-// 通知函数
 function showNotification(message, type = 'info') {
     const existingNotifications = document.querySelectorAll('.notification');
     existingNotifications.forEach(n => {
@@ -1317,14 +1191,12 @@ function showNotification(message, type = 'info') {
     }, 3000);
 }
 
-// 侧边栏功能初始化
 function initSidebarFunctions() {
     console.log('初始化侧边栏功能...');
 
-    // 清除当前对话
     const clearChatBtn = document.getElementById('clearChat');
     if (clearChatBtn) {
-        clearChatBtn.addEventListener('click', function() {
+        clearChatBtn.addEventListener('click', function () {
             if (confirm('确定要清除当前对话吗？所有消息将无法恢复。')) {
                 chatMessages.innerHTML = '';
                 const emptyState = document.createElement('div');
@@ -1346,10 +1218,9 @@ function initSidebarFunctions() {
         console.log('清除对话按钮事件已绑定');
     }
 
-    // 测试API连接
     const testApiBtn = document.getElementById('testApi');
     if (testApiBtn) {
-        testApiBtn.addEventListener('click', async function() {
+        testApiBtn.addEventListener('click', async function () {
             const testBtn = this;
             const indicator = document.getElementById('statusIndicator');
             const statusText = document.getElementById('statusText');
@@ -1379,7 +1250,6 @@ function initSidebarFunctions() {
     }
 }
 
-// 聊天数据管理器
 class ChatDataManager {
     constructor() {
         this.currentChatId = this.getCurrentChatId();
@@ -1418,7 +1288,6 @@ class ChatDataManager {
 
     saveChatSessions(sessions) {
         try {
-            // 按更新时间排序
             sessions.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
             localStorage.setItem(STORAGE_KEYS.CHAT_SESSIONS, JSON.stringify(sessions));
             return true;
@@ -1445,7 +1314,6 @@ class ChatDataManager {
         const sessions = this.getChatSessions();
         sessions.unshift(newChat);
         this.saveChatSessions(sessions);
-
         this.setCurrentChatId(newChat.id);
         return newChat;
     }
@@ -1456,7 +1324,6 @@ class ChatDataManager {
             let currentChat = sessions.find(s => s.id === this.currentChatId);
 
             if (!currentChat) {
-                // 创建新对话
                 currentChat = {
                     id: this.currentChatId,
                     title: content.length > 30 ? content.substring(0, 30) + '...' : content,
@@ -1475,14 +1342,12 @@ class ChatDataManager {
                 createdAt: new Date().toISOString()
             });
 
-            // 更新标题（如果是第一条消息）
             if (currentChat.messages.length === 1 && isUser) {
                 currentChat.title = content.length > 30 ? content.substring(0, 30) + '...' : content;
             }
 
             currentChat.updatedAt = new Date().toISOString();
 
-            // 更新会话列表
             const index = sessions.findIndex(s => s.id === currentChat.id);
             if (index !== -1) {
                 sessions[index] = currentChat;
@@ -1546,7 +1411,6 @@ class ChatDataManager {
             if (updatedSessions.length < initialLength) {
                 this.saveChatSessions(updatedSessions);
 
-                // 如果删除的是当前聊天，切换到第一个聊天
                 if (chatId === this.currentChatId && updatedSessions.length > 0) {
                     this.setCurrentChatId(updatedSessions[0].id);
                 }
@@ -1614,15 +1478,12 @@ class ChatDataManager {
                 throw new Error('无效的聊天记录格式');
             }
 
-            // 验证数据结构
             const validChats = importData.chats.filter(chat =>
                 chat.id && chat.title && Array.isArray(chat.messages)
             );
 
-            // 保存导入的聊天记录
             this.saveChatSessions(validChats);
 
-            // 切换到第一个聊天
             if (validChats.length > 0) {
                 this.setCurrentChatId(validChats[0].id);
             }
@@ -1653,7 +1514,6 @@ class ChatDataManager {
     }
 }
 
-// 聊天历史管理函数
 function loadChatHistory() {
     if (!chatHistoryList) return;
 
@@ -1694,10 +1554,8 @@ function loadChatHistory() {
 
     chatHistoryList.innerHTML = html;
 
-    // 添加点击事件
     document.querySelectorAll('.chat-history-item').forEach(item => {
-        item.addEventListener('click', function(e) {
-            // 如果不是点击在按钮上，则切换聊天
+        item.addEventListener('click', function (e) {
             if (!e.target.closest('.chat-history-item-action')) {
                 const chatId = this.dataset.chatId;
                 switchToChat(chatId);
@@ -1705,25 +1563,22 @@ function loadChatHistory() {
         });
     });
 
-    // 添加删除按钮事件
     document.querySelectorAll('.chat-history-item-action.delete').forEach(btn => {
-        btn.addEventListener('click', function(e) {
+        btn.addEventListener('click', function (e) {
             e.stopPropagation();
             const chatId = this.dataset.chatId;
             deleteChat(chatId);
         });
     });
 
-    // 添加导出按钮事件
     document.querySelectorAll('.chat-history-item-action.export').forEach(btn => {
-        btn.addEventListener('click', function(e) {
+        btn.addEventListener('click', function (e) {
             e.stopPropagation();
             const chatId = this.dataset.chatId;
             exportSingleChat(chatId);
         });
     });
 
-    // 更新当前聊天标题
     updateCurrentChatTitle();
 }
 
@@ -1744,10 +1599,8 @@ function switchToChat(chatId) {
     currentChatId = chatId;
     chatDataManager.setCurrentChatId(chatId);
 
-    // 清空当前消息显示
     chatMessages.innerHTML = '';
 
-    // 加载新聊天的消息
     const chat = chatDataManager.getChatById(chatId);
     if (chat && chat.messages && chat.messages.length > 0) {
         loadMessages(chat.messages);
@@ -1761,9 +1614,7 @@ function switchToChat(chatId) {
         chatMessages.appendChild(emptyState);
     }
 
-    // 更新聊天历史列表
     loadChatHistory();
-
     showNotification('已切换到对话', 'success');
 }
 
@@ -1771,12 +1622,10 @@ function loadMessages(messages) {
     if (!messages || messages.length === 0) return;
 
     messages.forEach((message, index) => {
-        // 为历史消息计算耗时
         let duration = null;
         if (index < messages.length - 1) {
             const nextMsg = messages[index + 1];
             if (nextMsg && !nextMsg.isUser && message.isUser) {
-                // 模拟耗时用于历史消息显示
                 duration = 1000;
             }
         }
@@ -1790,7 +1639,6 @@ function createNewChat() {
         const newChat = chatDataManager.createNewChat('新对话');
         currentChatId = newChat.id;
 
-        // 清空消息显示
         chatMessages.innerHTML = '';
         const emptyState = document.createElement('div');
         emptyState.className = 'empty-state';
@@ -1800,9 +1648,7 @@ function createNewChat() {
         `;
         chatMessages.appendChild(emptyState);
 
-        // 更新聊天历史
         loadChatHistory();
-
         showNotification('🆕 新对话已创建', 'success');
     }
 }
@@ -1847,13 +1693,11 @@ function deleteChat(chatId) {
 
     if (confirm(`确定要删除对话 "${chat.title}" 吗？这将删除所有相关消息。`)) {
         if (chatDataManager.deleteChat(chatId)) {
-            // 如果删除的是当前聊天，切换到第一个可用聊天
             if (chatId === currentChatId) {
                 const sessions = chatDataManager.getChatSessions();
                 if (sessions.length > 0) {
                     switchToChat(sessions[0].id);
                 } else {
-                    // 没有其他聊天，创建新的
                     const newChat = chatDataManager.createNewChat('新对话');
                     currentChatId = newChat.id;
                     chatMessages.innerHTML = '';
@@ -1882,7 +1726,6 @@ function exportChat() {
         return;
     }
 
-    // 创建下载链接
     const blob = new Blob([exportData], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1909,7 +1752,6 @@ function exportSingleChat(chatId) {
         chat: chat
     };
 
-    // 创建下载链接
     const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1927,7 +1769,7 @@ function importChat() {
     const fileInput = document.getElementById('fileInput');
     fileInput.click();
 
-    fileInput.onchange = function(e) {
+    fileInput.onchange = function (e) {
         const file = e.target.files[0];
         if (!file) return;
 
@@ -1937,15 +1779,13 @@ function importChat() {
         }
 
         const reader = new FileReader();
-        reader.onload = function(event) {
+        reader.onload = function (event) {
             try {
                 const importData = JSON.parse(event.target.result);
 
-                // 显示确认模态框
                 const importConfirmModal = document.getElementById('importConfirmModal');
                 importConfirmModal.style.display = 'block';
 
-                // 保存导入数据到临时存储
                 sessionStorage.setItem('tempImportData', event.target.result);
             } catch (error) {
                 showNotification('文件格式错误', 'error');
@@ -1954,7 +1794,6 @@ function importChat() {
         };
         reader.readAsText(file);
 
-        // 重置文件输入
         fileInput.value = '';
     };
 }
@@ -1969,17 +1808,13 @@ function confirmImport() {
     const result = chatDataManager.importChats(importData);
 
     if (result.success) {
-        // 清除临时数据
         sessionStorage.removeItem('tempImportData');
 
-        // 关闭模态框
         const importConfirmModal = document.getElementById('importConfirmModal');
         importConfirmModal.style.display = 'none';
 
-        // 重新加载聊天历史
         loadChatHistory();
 
-        // 显示成功消息
         showNotification(`成功导入 ${result.importedCount} 个对话，共 ${result.totalMessages} 条消息`, 'success');
     } else {
         showNotification(`导入失败: ${result.error}`, 'error');
@@ -1996,7 +1831,6 @@ function clearAllChats() {
 
     if (confirm(`确定要清空所有聊天记录吗？\n这将删除 ${stats.chatCount} 个对话，共 ${stats.totalMessages} 条消息。此操作不可恢复！`)) {
         if (chatDataManager.clearAllChats()) {
-            // 清空消息显示
             chatMessages.innerHTML = '';
             const emptyState = document.createElement('div');
             emptyState.className = 'empty-state';
@@ -2006,7 +1840,6 @@ function clearAllChats() {
             `;
             chatMessages.appendChild(emptyState);
 
-            // 更新聊天历史
             loadChatHistory();
 
             showNotification('所有聊天记录已清空', 'success');
@@ -2016,7 +1849,6 @@ function clearAllChats() {
     }
 }
 
-// 设置相关功能
 function initSettings() {
     console.log('初始化设置功能...');
 
@@ -2036,14 +1868,12 @@ function initSettings() {
         return;
     }
 
-    // 默认设置
     const DEFAULT_SETTINGS = {
         systemPrompt: '',
         apiModel: 'deepseek-chat',
         temperature: 0.7
     };
 
-    // 加载设置
     function loadSettings() {
         const settings = {
             systemPrompt: localStorage.getItem('systemPrompt') || DEFAULT_SETTINGS.systemPrompt,
@@ -2059,7 +1889,6 @@ function initSettings() {
         return settings;
     }
 
-    // 打开设置模态框
     function openSettingsModal() {
         settingsModal.style.display = 'block';
         document.body.style.overflow = 'hidden';
@@ -2075,21 +1904,18 @@ function initSettings() {
         console.log('设置模态框已打开');
     }
 
-    // 关闭设置模态框
     function closeSettingsModal() {
         settingsModal.style.display = 'none';
         document.body.style.overflow = '';
         console.log('设置模态框已关闭');
     }
 
-    // 更新温度显示
     function updateTemperatureDisplay() {
         if (temperature && temperatureValue) {
             temperatureValue.textContent = temperature.value;
         }
     }
 
-    // 保存设置
     function saveCurrentSettings() {
         const settings = {
             systemPrompt: systemPrompt ? systemPrompt.value : '',
@@ -2129,7 +1955,6 @@ function initSettings() {
         }, 1000);
     }
 
-    // 重置设置
     function resetToDefaultSettings() {
         if (confirm('确定要恢复默认设置吗？')) {
             localStorage.removeItem('systemPrompt');
@@ -2161,9 +1986,8 @@ function initSettings() {
         }
     }
 
-    // Markdown测试
     if (testMarkdown) {
-        testMarkdown.addEventListener('click', function() {
+        testMarkdown.addEventListener('click', function () {
             const markdownTest = document.getElementById('markdownTest');
             const markdownPreview = document.getElementById('markdownPreview');
 
@@ -2189,7 +2013,6 @@ function initSettings() {
         });
     }
 
-    // 绑定事件
     if (settingsButton) {
         settingsButton.addEventListener('click', openSettingsModal);
     }
@@ -2210,14 +2033,12 @@ function initSettings() {
         resetSettings.addEventListener('click', resetToDefaultSettings);
     }
 
-    // ESC键关闭模态框
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && settingsModal.style.display === 'block') {
             closeSettingsModal();
         }
     });
 
-    // 点击模态框背景关闭
     settingsModal.addEventListener('click', (e) => {
         if (e.target === settingsModal) {
             closeSettingsModal();
@@ -2227,8 +2048,7 @@ function initSettings() {
     console.log('设置功能初始化完成');
 }
 
-// 添加CSS动画样式
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const style = document.createElement('style');
     style.textContent = `
         @keyframes notificationSlideIn {
@@ -2259,17 +2079,6 @@ document.addEventListener('DOMContentLoaded', function() {
             100% { opacity: 1; }
         }
         
-        .config-error {
-            background: linear-gradient(135deg, #ffebee, #ffcdd2);
-            color: #c62828;
-            padding: 15px 20px;
-            margin: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #c62828;
-            font-size: 14px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
         .regenerating {
             display: flex;
             align-items: center;
@@ -2292,7 +2101,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.head.appendChild(style);
 });
 
-// 导出全局函数供HTML调用
 window.copyMessage = copyMessage;
 window.deleteMessage = deleteMessage;
 window.editMessage = editMessage;
