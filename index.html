@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,219 +8,208 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
-<!-- 设置模态框 -->
-<div id="settingsModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2>AI助手设置</h2>
-            <button id="closeModal" class="close-button">&times;</button>
-        </div>
-
-        <div class="modal-body">
-            <div class="form-group">
-                <label for="systemPrompt">系统提示词</label>
-                <textarea
-                        id="systemPrompt"
-                        placeholder="例如：你是一个编程助手，请用通俗易懂的方式回答技术问题。"
-                        rows="6"
-                ></textarea>
-                <div class="hint">
-                    系统提示词用于定义AI的角色和行为。留空将使用默认设置。
+    <!-- 设置模态框 -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>AI助手设置</h2>
+                <button id="closeModal" class="close-button">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="systemPrompt">系统提示词</label>
+                    <textarea id="systemPrompt" placeholder="例如：你是一个编程助手，请用通俗易懂的方式回答技术问题。" rows="6"></textarea>
+                    <div class="hint">系统提示词用于定义AI的角色和行为。留空将使用默认设置。</div>
                 </div>
-            </div>
-
-            <div class="form-group">
-                <label for="apiModel">AI模型</label>
-                <select id="apiModel">
-                    <option value="deepseek-chat">DeepSeek Chat (标准模式)</option>
-                    <option value="deepseek-reasoner">DeepSeek Reasoner (思考模式)</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="temperature">创造性 (Temperature)</label>
-                <input type="range" id="temperature" min="0" max="1" step="0.1"
-                       value="0.7">
-                <div class="slider-value">
-                    <span id="temperatureValue">0.7</span>
-                    <span class="hint">(值越高，回答越随机有创意)</span>
+                <div class="form-group">
+                    <label for="apiModel">AI模型</label>
+                    <select id="apiModel">
+                        <option value="deepseek-chat">DeepSeek Chat (标准模式)</option>
+                        <option value="deepseek-reasoner">DeepSeek Reasoner (思考模式)</option>
+                    </select>
                 </div>
-            </div>
-            <div class="form-group">
-                <label for="markdownTest">Markdown测试</label>
-                <textarea
-                        id="markdownTest"
-                        placeholder="输入Markdown文本进行测试..."
-                        rows="4"
-                ></textarea>
-                <button id="testMarkdown" class="btn-secondary" style="margin-top: 5px;">测试渲染</button>
-                <div id="markdownPreview" class="markdown-preview" style="display: none;
-                margin-top: 10px; padding: 10px; border: 1px solid #e0e0e0; border-radius: 5px; background:#f9f9f9;"></div>
-            </div>
-        </div>
-
-        <div class="modal-footer">
-            <button id="resetSettings" class="btn-secondary">恢复默认</button>
-            <button id="saveSettings" class="btn-primary">保存设置</button>
-        </div>
-
-    </div>
-</div>
-
-<div class="app-container">
-    <!-- 侧边栏 -->
-    <aside id="sidebar" class="sidebar">
-        <div class="sidebar-header">
-            <button id="toggleSidebar" class="toggle-btn">
-                <i class="fas fa-chevron-left"></i>
-            </button>
-            <h3>功能面板</h3>
-        </div>
-
-        <div class="sidebar-content">
-            <div class="action-group">
-                <h4>聊天历史</h4>
-                <div class="chat-history-container" id="chatHistoryContainer">
-                    <div class="chat-history-list" id="chatHistoryList">
-                        <!-- 聊天历史列表将在这里动态生成 -->
-                        <div class="no-chats">暂无聊天记录</div>
+                <div class="form-group">
+                    <label for="temperature">创造性 (Temperature)</label>
+                    <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7">
+                    <div class="slider-value">
+                        <span id="temperatureValue">0.7</span>
+                        <span class="hint">(值越高，回答越随机有创意)</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="markdownTest">Markdown测试</label>
+                    <textarea id="markdownTest" placeholder="输入Markdown文本进行测试..." rows="4"></textarea>
+                    <button id="testMarkdown" class="btn-secondary" style="margin-top: 5px;">测试渲染</button>
+                    <div id="markdownPreview" class="markdown-preview"
+                        style="display: none; margin-top: 10px; padding: 10px; border: 1px solid #e0e0e0; border-radius: 5px; background:#f9f9f9;">
                     </div>
                 </div>
             </div>
-
-            <div class="action-group">
-                <h4>对话管理</h4>
-                <button id="newChat" class="sidebar-btn primary-btn">
-                    <i class="fas fa-plus"></i>
-                    <span>新建对话</span>
-                </button>
-                <button id="clearChat" class="sidebar-btn danger-btn">
-                    <i class="fas fa-trash"></i>
-                    <span>清除当前对话</span>
-                </button>
-                <button id="exportChat" class="sidebar-btn">
-                    <i class="fas fa-download"></i>
-                    <span>导出聊天记录</span>
-                </button>
-                <button id="importChat" class="sidebar-btn">
-                    <i class="fas fa-upload"></i>
-                    <span>导入聊天记录</span>
-                </button>
-                <button id="clearAllChats" class="sidebar-btn danger-btn">
-                    <i class="fas fa-trash-alt"></i>
-                    <span>清空所有聊天</span>
-                </button>
+            <div class="modal-footer">
+                <button id="resetSettings" class="btn-secondary">恢复默认</button>
+                <button id="saveSettings" class="btn-primary">保存设置</button>
             </div>
-
-            <div class="action-group">
-                <h4>连接测试</h4>
-                <button id="testApi" class="sidebar-btn test-btn">
-                    <i class="fas fa-bolt"></i>
-                    <span>测试API连接</span>
-                </button>
-                <div class="connection-status">
-                    <div class="status-indicator" id="statusIndicator"></div>
-                    <span id="statusText">就绪</span>
-                </div>
-            </div>
-
-            <div class="action-group">
-                <h4>设置</h4>
-                <button id="settingsButton" class="sidebar-btn settings-btn">
-                    <i class="fas fa-cog"></i>
-                    <span>系统设置</span>
-                </button>
-            </div>
-        </div>
-    </aside>
-
-    <!-- 主内容区域 -->
-    <main class="main-content">
-        <!-- 顶部标题栏 -->
-        <div class="top-header">
-            <button id="menuToggle" class="menu-toggle">
-                <i class="fas fa-bars"></i>
-            </button>
-            <h1 id="currentChatTitle">AI智能助手</h1>
-            <div class="header-actions">
-                <button id="renameChat" class="header-btn primary-btn">
-                    <i class="fas fa-edit"></i>
-                    <span>重命名对话</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- 聊天内容区域 -->
-        <div class="chat-container">
-            <!-- 主体：显示聊天消息的区域 -->
-            <main class="chat-messages" id="chatMessages">
-                <!-- 添加占位提示文本 -->
-                <div class="empty-state">
-                    <p>对话将在这里显示</p>
-                    <p class="hint">试试发送一条消息开始对话吧！</p>
-                </div>
-            </main>
-
-            <!-- 底部：输入和发送区域 -->
-            <footer class="chat-input-container">
-                <div class="input-wrapper">
-                    <input type="text" id="userInput" placeholder="输入你想问的问题..." />
-                    <button id="sendButton">发送</button>
-                </div>
-            </footer>
-        </div>
-    </main>
-</div>
-
-<!-- 聊天标题编辑模态框 -->
-<div id="renameModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2>重命名对话</h2>
-            <button class="close-button close-rename">&times;</button>
-        </div>
-        <div class="modal-body">
-            <div class="form-group">
-                <label for="newChatTitle">新标题</label>
-                <input type="text" id="newChatTitle" placeholder="请输入对话标题..." />
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn-secondary close-rename">取消</button>
-            <button id="saveChatTitle" class="btn-primary">保存</button>
         </div>
     </div>
-</div>
 
-<!-- 导入确认模态框 -->
-<div id="importConfirmModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2>导入聊天记录</h2>
-            <button class="close-button close-import">&times;</button>
-        </div>
-        <div class="modal-body">
-            <p>是否要导入聊天记录？这将覆盖当前的所有聊天记录。</p>
-            <p class="hint">建议先导出当前聊天记录作为备份。</p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn-secondary close-import">取消</button>
-            <button id="confirmImport" class="btn-primary">确认导入</button>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <button id="toggleSidebar" class="toggle-btn">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <h3>功能面板</h3>
+            </div>
+            <div class="sidebar-content">
+                <div class="action-group">
+                    <h4>聊天历史</h4>
+                    <div class="chat-history-container" id="chatHistoryContainer">
+                        <div class="chat-history-list" id="chatHistoryList">
+                            <div class="no-chats">暂无聊天记录</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="action-group">
+                    <h4>对话管理</h4>
+                    <button id="newChat" class="sidebar-btn primary-btn">
+                        <i class="fas fa-plus"></i>
+                        <span>新建对话</span>
+                    </button>
+                    <!-- API 密钥输入区域 -->
+                    <div class="api-key-section"
+                        style="padding: 12px 16px; border-bottom: 1px solid #eee; margin-bottom: 12px;">
+                        <label
+                            style="font-size: 13px; font-weight: 600; color: #555; display: block; margin-bottom: 4px;">🔑
+                            API 密钥</label>
+                        <div style="display: flex; gap: 6px;">
+                            <input type="password" id="apiKeyInput" placeholder="输入你的 API Key"
+                                style="flex: 1; padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; outline: none;">
+                            <button id="saveApiKeyBtn"
+                                style="padding: 6px 14px; background: #4f6ef7; color: #fff; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; white-space: nowrap;">
+                                保存
+                            </button>
+                        </div>
+                        <div id="apiStatus" style="font-size: 12px; color: #888; margin-top: 4px;"></div>
+                    </div>
+                    <button id="clearChat" class="sidebar-btn danger-btn">
+                        <i class="fas fa-trash"></i>
+                        <span>清除当前对话</span>
+                    </button>
+                    <button id="exportChat" class="sidebar-btn">
+                        <i class="fas fa-download"></i>
+                        <span>导出聊天记录</span>
+                    </button>
+                    <button id="importChat" class="sidebar-btn">
+                        <i class="fas fa-upload"></i>
+                        <span>导入聊天记录</span>
+                    </button>
+                    <button id="clearAllChats" class="sidebar-btn danger-btn">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>清空所有聊天</span>
+                    </button>
+                </div>
+                <div class="action-group">
+                    <h4>连接测试</h4>
+                    <button id="testApi" class="sidebar-btn test-btn">
+                        <i class="fas fa-bolt"></i>
+                        <span>测试API连接</span>
+                    </button>
+                    <div class="connection-status">
+                        <div class="status-indicator" id="statusIndicator"></div>
+                        <span id="statusText">就绪</span>
+                    </div>
+                </div>
+                <div class="action-group">
+                    <h4>设置</h4>
+                    <button id="settingsButton" class="sidebar-btn settings-btn">
+                        <i class="fas fa-cog"></i>
+                        <span>系统设置</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <div class="top-header">
+                <button id="menuToggle" class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="currentChatTitle">AI智能助手</h1>
+                <div class="header-actions">
+                    <button id="renameChat" class="header-btn primary-btn">
+                        <i class="fas fa-edit"></i>
+                        <span>重命名对话</span>
+                    </button>
+                </div>
+            </div>
+            <div class="chat-container">
+                <main class="chat-messages" id="chatMessages">
+                    <div class="empty-state">
+                        <p>对话将在这里显示</p>
+                        <p class="hint">试试发送一条消息开始对话吧！</p>
+                    </div>
+                </main>
+                <footer class="chat-input-container">
+                    <div class="input-wrapper">
+                        <input type="text" id="userInput" placeholder="输入你想问的问题..." />
+                        <button id="sendButton">发送</button>
+                    </div>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <!-- 重命名模态框 -->
+    <div id="renameModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>重命名对话</h2>
+                <button class="close-button close-rename">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newChatTitle">新标题</label>
+                    <input type="text" id="newChatTitle" placeholder="请输入对话标题..." />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-rename">取消</button>
+                <button id="saveChatTitle" class="btn-primary">保存</button>
+            </div>
         </div>
     </div>
-</div>
 
-<!-- 文件输入框（隐藏） -->
-<input type="file" id="fileInput" accept=".json" style="display: none;" />
+    <!-- 导入确认模态框 -->
+    <div id="importConfirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>导入聊天记录</h2>
+                <button class="close-button close-import">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>是否要导入聊天记录？这将覆盖当前的所有聊天记录。</p>
+                <p class="hint">建议先导出当前聊天记录作为备份。</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-import">取消</button>
+                <button id="confirmImport" class="btn-primary">确认导入</button>
+            </div>
+        </div>
+    </div>
 
-<!-- 引入顺序很重要 -->
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="config.js"></script>
-<script src="apiService.js"></script>
-<script src="markdownUtils.js"></script>
-<script src="sidebarManager.js"></script>
-<script src="script.js"></script>
+    <!-- 文件输入框（隐藏） -->
+    <input type="file" id="fileInput" accept=".json" style="display: none;" />
 
+    <!-- 引入顺序：不再有 config.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="apiService.js"></script>
+    <script src="markdownUtils.js"></script>
+    <script src="sidebarManager.js"></script>
+    <script src="script.js"></script>
 </body>
+
 </html>
